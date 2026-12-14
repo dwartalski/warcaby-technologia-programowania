@@ -1,0 +1,62 @@
+@startuml
+package checkers.model {
+  enum Color {
+    WHITE
+    BLACK
+    +opposite(): Color
+  }
+
+  class Position {
+    -column: int
+    -row: int
+    +{static} parse(text: String): Position
+    +{static} isInside(column: int, row: int): boolean
+    +getColumn(): int
+    +getRow(): int
+    +isDark(): boolean
+  }
+
+  class Piece {
+    -color: Color
+    +getColor(): Color
+    +getSymbol(): char
+  }
+
+  class Field {
+    -position: Position
+    -piece: Piece
+    +isDark(): boolean
+    +isEmpty(): boolean
+    +getPiece(): Piece
+    +setPiece(piece: Piece)
+  }
+
+  class Board {
+    +{static} SIZE: int
+    -fields: Field[][]
+    +getField(p: Position): Field
+    +getPiece(p: Position): Piece
+    +setPiece(p: Position, piece: Piece)
+    +removePiece(p: Position): Piece
+    +movePiece(from: Position, to: Position)
+    +isEmpty(p: Position): boolean
+    +countPieces(color: Color): int
+  }
+
+  class BoardFactory {
+    +createEmptyBoard(): Board
+    +createStartBoard(): Board
+  }
+
+  class BoardPrinter {
+    +print(board: Board): String
+  }
+
+  Board "1" *-- "64" Field
+  Field --> "1" Position
+  Field --> "0..1" Piece
+  Piece --> Color
+  BoardFactory ..> Board : creates
+  BoardPrinter ..> Board
+}
+@enduml
