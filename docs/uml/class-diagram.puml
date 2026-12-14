@@ -1,0 +1,113 @@
+@startuml
+title Checkers - class diagram sketch (iteration 1)
+
+skinparam packageStyle rectangle
+hide empty members
+
+package checkers.model {
+  enum Color {
+    WHITE
+    BLACK
+  }
+  class Position
+  class Piece
+  class Field
+  class Board
+  class BoardFactory
+
+  Board "1" *-- "64" Field
+  Field --> "0..1" Piece
+  Piece --> Color
+  BoardFactory ..> Board : creates
+}
+
+package checkers.rules {
+  class Move {
+    -from: Position
+    -to: Position
+    +{static} parse(text: String): Move
+  }
+
+  interface MoveValidator {
+    +isValid(board: Board, move: Move): boolean
+  }
+
+  class SimpleMoveRule
+  class CaptureRule
+
+  MoveValidator <|.. SimpleMoveRule
+  MoveValidator <|.. CaptureRule
+  MoveValidator ..> Move
+}
+
+package checkers.game {
+  class Game {
+    -board: Board
+    -state: GameState
+    -validators: List<MoveValidator>
+    -listeners: List<GameListener>
+    +addListener(listener: GameListener)
+    +makeMove(player: Color, move: Move)
+  }
+
+  interface GameState
+  class WaitingForPlayers
+  class WhiteTurn
+  class BlackTurn
+  class Finished
+
+  interface GameListener {
+    +onBoardChanged(board: Board)
+    +onTurnChanged(turn: Color)
+    +onGameOver(winner: Color)
+  }
+
+  GameState <|.. WaitingForPlayers
+  GameState <|.. WhiteTurn
+  GameState <|.. BlackTurn
+  GameState <|.. Finished
+
+  Game --> "1" GameState
+  Game --> "*" MoveValidator
+  Game --> "*" GameListener
+  Game *-- "1" Board
+}
+
+package checkers.server {
+  class CheckersServer {
+    -serverSocket: ServerSocket
+    +start(port: int)
+  }
+
+  class ClientHandler {
+    +run()
+    +send(message: String)
+  }
+
+  class GameSession
+
+  interface Command {
+    +execute(session: GameSession)
+  }
+  class MoveCommand
+
+  CheckersServer --> "*" ClientHandler
+  CheckersServer ..> GameSession : pairs players
+  GameSession --> "2" ClientHandler
+  GameSession --> "1" Game
+  GameListener <|.. GameSession
+  Command <|.. MoveCommand
+  ClientHandler ..> Command : parses
+}
+
+package checkers.client {
+  class ServerConnection
+  class ConsoleView
+  class ClientController
+
+  ClientController --> ServerConnection
+  ClientController --> ConsoleView
+}
+
+ClientController ..> CheckersServer : TCP socket
+@enduml
