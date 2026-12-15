@@ -26,10 +26,13 @@ package checkers.rules {
     -from: Position
     -to: Position
     +{static} parse(text: String): Move
+    +columnDelta(): int
+    +rowDelta(): int
   }
 
   interface MoveValidator {
     +isValid(board: Board, move: Move): boolean
+    +apply(board: Board, move: Move): void
   }
 
   class SimpleMoveRule
