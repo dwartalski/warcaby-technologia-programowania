@@ -26,6 +26,7 @@ public class ServerConnection implements Connection {
                     listener.onMessage(line);
                 }
             } catch (IOException e) {
+                // the socket was closed, by us or by the server: reported below as a disconnect
             }
             listener.onDisconnected();
         }, "server-reader");

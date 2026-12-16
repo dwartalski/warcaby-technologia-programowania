@@ -4,10 +4,10 @@ import checkers.model.Board;
 import checkers.model.Color;
 
 public class ClientModel {
-    private Color myColor;
-    private Board board;
-    private boolean myTurn;
-    private boolean finished;
+    private volatile Color myColor;
+    private volatile Board board;
+    private volatile boolean myTurn;
+    private volatile boolean finished;
 
     public Color getMyColor() {
         return myColor;
