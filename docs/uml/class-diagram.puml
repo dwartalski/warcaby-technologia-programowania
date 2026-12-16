@@ -50,14 +50,24 @@ package checkers.game {
     -validators: List<MoveValidator>
     -listeners: List<GameListener>
     +addListener(listener: GameListener)
+    +start()
     +makeMove(player: Color, move: Move)
+    +finish(winner: Color)
+    +getTurn(): Color
   }
 
-  interface GameState
+  interface GameState {
+    +start(game: Game)
+    +makeMove(game: Game, player: Color, move: Move)
+    +getTurn(): Color
+    +isFinished(): boolean
+  }
   class WaitingForPlayers
+  abstract class PlayerTurn
   class WhiteTurn
   class BlackTurn
   class Finished
+  class GameException
 
   interface GameListener {
     +onBoardChanged(board: Board)
@@ -66,8 +76,9 @@ package checkers.game {
   }
 
   GameState <|.. WaitingForPlayers
-  GameState <|.. WhiteTurn
-  GameState <|.. BlackTurn
+  GameState <|.. PlayerTurn
+  PlayerTurn <|-- WhiteTurn
+  PlayerTurn <|-- BlackTurn
   GameState <|.. Finished
 
   Game --> "1" GameState
