@@ -87,10 +87,31 @@ package checkers.game {
   Game *-- "1" Board
 }
 
+package checkers.protocol {
+  class Protocol {
+    +{static} welcome(color: Color): String
+    +{static} board(board: Board): String
+    +{static} error(reason: String): String
+    +{static} gameOver(winner: Color): String
+  }
+  class BoardCodec {
+    +{static} encode(board: Board): String
+    +{static} decode(text: String): Board
+  }
+
+  Protocol ..> BoardCodec
+}
+
 package checkers.server {
   class CheckersServer {
     -serverSocket: ServerSocket
-    +start(port: int)
+    -waiting: ClientHandler
+    +start()
+    +stop()
+  }
+
+  interface PlayerConnection {
+    +send(message: String)
   }
 
   class ClientHandler {
@@ -98,20 +119,33 @@ package checkers.server {
     +send(message: String)
   }
 
-  class GameSession
+  class GameSession {
+    +start()
+    +handle(from: PlayerConnection, line: String)
+    +playerLeft(connection: PlayerConnection)
+  }
+
+  class CommandParser {
+    +parse(line: String): Command
+  }
 
   interface Command {
-    +execute(session: GameSession)
+    +execute(session: GameSession, player: Color)
   }
   class MoveCommand
 
-  CheckersServer --> "*" ClientHandler
+  PlayerConnection <|.. ClientHandler
+  Runnable <|.. ClientHandler
+  CheckersServer --> "0..1" ClientHandler : waiting
   CheckersServer ..> GameSession : pairs players
-  GameSession --> "2" ClientHandler
+  ClientHandler --> "0..1" GameSession
+  GameSession --> "2" PlayerConnection
   GameSession --> "1" Game
+  GameSession --> CommandParser
   GameListener <|.. GameSession
   Command <|.. MoveCommand
-  ClientHandler ..> Command : parses
+  CommandParser ..> Command : creates
+  GameSession ..> Protocol
 }
 
 package checkers.client {
