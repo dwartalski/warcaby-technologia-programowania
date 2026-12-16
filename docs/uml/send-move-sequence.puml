@@ -1,0 +1,35 @@
+@startuml
+title Sending a move (MOVE A3-B4)
+
+actor "White client" as W
+participant ClientHandler as CH
+participant GameSession as GS
+participant CommandParser as CP
+participant MoveCommand as MC
+participant Game as G
+participant MoveValidator as MV
+actor "Black client" as B
+
+W -> CH : "MOVE A3-B4"
+CH -> GS : handle(this, line)
+GS -> CP : parse(line)
+CP --> GS : MoveCommand
+GS -> MC : execute(session, WHITE)
+MC -> GS : move(WHITE, move)
+GS -> G : makeMove(WHITE, move)
+
+alt legal move
+  G -> MV : isValid(board, move)
+  MV --> G : true
+  G -> MV : apply(board, move)
+  G -> GS : onBoardChanged(board)
+  GS -> W : "BOARD ..."
+  GS -> B : "BOARD ..."
+  G -> GS : onTurnChanged(BLACK)
+  GS -> B : "YOUR_TURN"
+  GS -> W : "OK"
+else wrong turn or illegal move
+  G --> GS : GameException
+  GS -> W : "ERROR <reason>"
+end
+@enduml
