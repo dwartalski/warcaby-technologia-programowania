@@ -149,12 +149,48 @@ package checkers.server {
 }
 
 package checkers.client {
-  class ServerConnection
+  interface Connection {
+    +send(message: String)
+    +close()
+  }
+  interface MessageListener {
+    +onMessage(message: String)
+    +onDisconnected()
+  }
+  interface GameView {
+    +showWelcome(color: Color)
+    +showBoard(board: Board)
+    +showYourTurn()
+    +showMoveAccepted()
+    +showError(reason: String)
+    +showGameOver(won: boolean)
+    +showMessage(message: String)
+  }
+  class ServerConnection {
+    +startListening(listener: MessageListener)
+  }
   class ConsoleView
-  class ClientController
+  class ClientModel {
+    -myColor: Color
+    -board: Board
+    -myTurn: boolean
+    -finished: boolean
+  }
+  class ClientController {
+    +handleInput(line: String): boolean
+  }
+  class ClientApp {
+    +{static} main(args: String[])
+  }
 
-  ClientController --> ServerConnection
-  ClientController --> ConsoleView
+  Connection <|.. ServerConnection
+  MessageListener <|.. ClientController
+  GameView <|.. ConsoleView
+  ClientController --> ClientModel
+  ClientController --> GameView
+  ClientController --> Connection
+  ServerConnection ..> MessageListener : notifies
+  ClientApp ..> ClientController : creates
 }
 
 ClientController ..> CheckersServer : TCP socket
