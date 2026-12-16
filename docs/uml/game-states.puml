@@ -1,0 +1,15 @@
+@startuml
+title Game states
+
+[*] --> WaitingForPlayers
+WaitingForPlayers --> WhiteTurn : start()
+WhiteTurn --> BlackTurn : correct move by white
+BlackTurn --> WhiteTurn : correct move by black
+WhiteTurn --> WhiteTurn : wrong move / error
+BlackTurn --> BlackTurn : wrong move / error
+WhiteTurn --> Finished : black has no pieces
+BlackTurn --> Finished : white has no pieces
+WhiteTurn --> Finished : finish()
+BlackTurn --> Finished : finish()
+Finished --> [*]
+@enduml
