@@ -1,5 +1,5 @@
 @startuml
-title Checkers - class diagram sketch (iteration 1)
+title Checkers - class diagram (iteration 1)
 
 skinparam packageStyle rectangle
 hide empty members
@@ -14,11 +14,13 @@ package checkers.model {
   class Field
   class Board
   class BoardFactory
+  class BoardPrinter
 
   Board "1" *-- "64" Field
   Field --> "0..1" Piece
   Piece --> Color
   BoardFactory ..> Board : creates
+  BoardPrinter ..> Board : prints
 }
 
 package checkers.rules {
@@ -85,6 +87,7 @@ package checkers.game {
   Game --> "*" MoveValidator
   Game --> "*" GameListener
   Game *-- "1" Board
+  PlayerTurn ..> GameException : throws
 }
 
 package checkers.protocol {
@@ -191,7 +194,9 @@ package checkers.client {
   ClientController --> Connection
   ServerConnection ..> MessageListener : notifies
   ClientApp ..> ClientController : creates
+  ClientController ..> BoardCodec
+  ConsoleView ..> BoardPrinter
 }
 
-ClientController ..> CheckersServer : TCP socket
+ServerConnection ..> ClientHandler : TCP socket
 @enduml
