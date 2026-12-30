@@ -22,6 +22,19 @@ public final class Protocol {
     public static final String OK = "OK";
     public static final String ERROR = "ERROR";
     public static final String GAME_OVER = "GAME_OVER";
+    public static final String JOIN = "JOIN";
+    public static final String RESIGN = "RESIGN";
+    public static final String DRAW = "DRAW";
+
+    public static final String MODE_PVP = "PVP";
+    public static final String MODE_BOT = "BOT";
+
+    public static final String NO_PIECES = "NO_PIECES";
+    public static final String NO_MOVES = "NO_MOVES";
+    public static final String RESIGNED = "RESIGNED";
+    public static final String DISCONNECTED = "DISCONNECTED";
+    public static final String KING_MOVES = "KING_MOVES";
+    public static final String REPETITION = "REPETITION";
 
     private Protocol() {
     }
