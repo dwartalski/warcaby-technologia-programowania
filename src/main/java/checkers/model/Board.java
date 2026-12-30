@@ -40,6 +40,24 @@ public class Board {
         return getField(position).isEmpty();
     }
 
+    public BoardSnapshot createSnapshot() {
+        Piece[] pieces = new Piece[SIZE * SIZE];
+        for (int col = 0; col < SIZE; col++) {
+            for (int row = 0; row < SIZE; row++) {
+                pieces[row * SIZE + col] = fields[col][row].getPiece();
+            }
+        }
+        return new BoardSnapshot(pieces);
+    }
+
+    public void restore(BoardSnapshot snapshot) {
+        for (int col = 0; col < SIZE; col++) {
+            for (int row = 0; row < SIZE; row++) {
+                fields[col][row].setPiece(snapshot.getPiece(col, row));
+            }
+        }
+    }
+
     public int countPieces(Color color) {
         int count = 0;
         for (int col = 0; col < SIZE; col++) {
