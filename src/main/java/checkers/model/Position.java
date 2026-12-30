@@ -39,6 +39,15 @@ public class Position {
         return row;
     }
 
+    public Position step(Direction direction) {
+        int newColumn = column + direction.getColumnStep();
+        int newRow = row + direction.getRowStep();
+        if (!isInside(newColumn, newRow)) {
+            return null;
+        }
+        return new Position(newColumn, newRow);
+    }
+
     public boolean isDark() {
         return (column + row) % 2 == 0;
     }
