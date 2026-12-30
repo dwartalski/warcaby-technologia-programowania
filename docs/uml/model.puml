@@ -6,19 +6,34 @@ package checkers.model {
     +opposite(): Color
   }
 
+  enum PieceKind {
+    MAN
+    KING
+  }
+
+  enum Direction {
+    UP_LEFT
+    UP_RIGHT
+    DOWN_LEFT
+    DOWN_RIGHT
+    +getColumnStep(): int
+    +getRowStep(): int
+  }
+
   class Position {
     -column: int
     -row: int
     +{static} parse(text: String): Position
     +{static} isInside(column: int, row: int): boolean
-    +getColumn(): int
-    +getRow(): int
+    +step(direction: Direction): Position
     +isDark(): boolean
   }
 
-  class Piece {
+  class Piece <<immutable>> {
     -color: Color
-    +getColor(): Color
+    -kind: PieceKind
+    +isKing(): boolean
+    +promote(): Piece
     +getSymbol(): char
   }
 
@@ -34,18 +49,31 @@ package checkers.model {
   class Board {
     +{static} SIZE: int
     -fields: Field[][]
-    +getField(p: Position): Field
     +getPiece(p: Position): Piece
     +setPiece(p: Position, piece: Piece)
     +removePiece(p: Position): Piece
     +movePiece(from: Position, to: Position)
-    +isEmpty(p: Position): boolean
     +countPieces(color: Color): int
+    +createSnapshot(): BoardSnapshot
+    +restore(snapshot: BoardSnapshot)
+  }
+
+  class BoardSnapshot <<memento>> {
+    -pieces: Piece[]
+    +equals(o: Object): boolean
   }
 
   class BoardFactory {
     +createEmptyBoard(): Board
     +createStartBoard(): Board
+  }
+
+  class BoardBuilder <<builder>> {
+    +white(p: String): BoardBuilder
+    +black(p: String): BoardBuilder
+    +whiteKing(p: String): BoardBuilder
+    +blackKing(p: String): BoardBuilder
+    +build(): Board
   }
 
   class BoardPrinter {
@@ -56,7 +84,22 @@ package checkers.model {
   Field --> "1" Position
   Field --> "0..1" Piece
   Piece --> Color
+  Piece --> PieceKind
+  Position ..> Direction
+  Board ..> BoardSnapshot : creates / restores
   BoardFactory ..> Board : creates
+  BoardBuilder ..> Board : builds
   BoardPrinter ..> Board
+}
+
+package checkers.rules {
+  class Move {
+    -path: List<Position>
+    +{static} parse(text: String): Move
+    +getFrom(): Position
+    +getTo(): Position
+    +getPath(): List<Position>
+  }
+  Move --> "2..*" Position
 }
 @enduml
