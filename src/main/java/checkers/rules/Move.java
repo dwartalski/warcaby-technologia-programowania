@@ -24,7 +24,7 @@ public class Move {
         if (text == null) {
             throw new IllegalArgumentException("Wrong move: null");
         }
-        String[] parts = text.trim().split("-");
+        String[] parts = text.trim().split("-", -1);
         if (parts.length < 2) {
             throw new IllegalArgumentException("Wrong move: " + text);
         }
