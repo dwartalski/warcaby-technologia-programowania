@@ -36,4 +36,12 @@ class BoardTest {
         assertTrue(text.contains("1 w   w   w   w   1"));
         assertTrue(text.contains("8   b   b   b   b 8"));
     }
+
+    @Test
+    void printerShowsKings() {
+        Board board = new BoardBuilder().whiteKing("A1").blackKing("H8").build();
+        String text = new BoardPrinter().print(board);
+        assertTrue(text.contains("1 W "));
+        assertTrue(text.contains(" B 8"));
+    }
 }

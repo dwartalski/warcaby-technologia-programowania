@@ -3,11 +3,12 @@ package checkers.protocol;
 import checkers.model.Board;
 import checkers.model.Color;
 import checkers.model.Piece;
+import checkers.model.PieceKind;
 import checkers.model.Position;
 
 /**
  * Encodes a board as 64 characters: rows 1 to 8, columns A to H in each row.
- * 'w' is a white piece, 'b' a black piece, '.' an empty field.
+ * 'w' is a white piece, 'b' a black piece, 'W' and 'B' are kings, '.' an empty field.
  */
 public final class BoardCodec {
     private static final char EMPTY = '.';
@@ -35,14 +36,25 @@ public final class BoardCodec {
         for (int i = 0; i < LENGTH; i++) {
             Position position = new Position(i % Board.SIZE, i / Board.SIZE);
             char c = text.charAt(i);
-            if (c == 'w') {
-                board.setPiece(position, new Piece(Color.WHITE));
-            } else if (c == 'b') {
-                board.setPiece(position, new Piece(Color.BLACK));
-            } else if (c != EMPTY) {
-                throw new IllegalArgumentException("Wrong field symbol: " + c);
+            if (c != EMPTY) {
+                board.setPiece(position, pieceFor(c));
             }
         }
         return board;
+    }
+
+    private static Piece pieceFor(char c) {
+        switch (c) {
+            case 'w':
+                return new Piece(Color.WHITE);
+            case 'b':
+                return new Piece(Color.BLACK);
+            case 'W':
+                return new Piece(Color.WHITE, PieceKind.KING);
+            case 'B':
+                return new Piece(Color.BLACK, PieceKind.KING);
+            default:
+                throw new IllegalArgumentException("Wrong field symbol: " + c);
+        }
     }
 }

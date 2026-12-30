@@ -1,6 +1,7 @@
 package checkers.protocol;
 
 import checkers.model.Board;
+import checkers.model.BoardBuilder;
 import checkers.model.BoardFactory;
 import checkers.model.Color;
 import checkers.model.Position;
@@ -42,5 +43,18 @@ class BoardCodecTest {
         assertEquals("ERROR It is not your turn", Protocol.error("It is not your turn"));
         assertEquals("GAME_OVER WHITE", Protocol.gameOver(Color.WHITE));
         assertTrue(Protocol.board(new BoardFactory().createStartBoard()).startsWith("BOARD w.w."));
+    }
+
+    @Test
+    void encodesAndDecodesKings() {
+        Board board = new BoardBuilder().whiteKing("A1").blackKing("H8").white("C3").build();
+        String text = BoardCodec.encode(board);
+        assertEquals('W', text.charAt(0));
+        assertEquals('B', text.charAt(63));
+        Board decoded = BoardCodec.decode(text);
+        assertTrue(decoded.getPiece(Position.parse("A1")).isKing());
+        assertTrue(decoded.getPiece(Position.parse("H8")).isKing());
+        assertFalse(decoded.getPiece(Position.parse("C3")).isKing());
+        assertEquals(board.createSnapshot(), decoded.createSnapshot());
     }
 }
