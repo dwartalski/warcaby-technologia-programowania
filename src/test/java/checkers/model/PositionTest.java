@@ -40,4 +40,20 @@ class PositionTest {
         assertFalse(Position.parse("A2").isDark());
         assertTrue(Position.parse("H8").isDark());
     }
+
+    @Test
+    void stepInAllDirections() {
+        Position c3 = Position.parse("C3");
+        assertEquals(Position.parse("B4"), c3.step(Direction.UP_LEFT));
+        assertEquals(Position.parse("D4"), c3.step(Direction.UP_RIGHT));
+        assertEquals(Position.parse("B2"), c3.step(Direction.DOWN_LEFT));
+        assertEquals(Position.parse("D2"), c3.step(Direction.DOWN_RIGHT));
+    }
+
+    @Test
+    void stepOutsideGivesNull() {
+        assertNull(Position.parse("A1").step(Direction.DOWN_LEFT));
+        assertNull(Position.parse("H8").step(Direction.UP_RIGHT));
+        assertNull(Position.parse("A5").step(Direction.UP_LEFT));
+    }
 }
