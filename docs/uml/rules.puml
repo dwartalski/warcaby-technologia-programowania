@@ -1,0 +1,81 @@
+@startuml
+title Rules package (iteration 2)
+
+skinparam packageStyle rectangle
+hide empty members
+
+package checkers.rules {
+  class Move {
+    -path: List<Position>
+    +{static} parse(text: String): Move
+    +getFrom(): Position
+    +getTo(): Position
+    +getPath(): List<Position>
+  }
+
+  interface MoveGenerator {
+    +legalMoves(board: Board, color: Color): List<Move>
+  }
+
+  class LegalMoveGenerator {
+    -strategies: Map<PieceKind, PieceMoves>
+    -{static} longest(captures: List<Move>): List<Move>
+  }
+
+  interface PieceMoves <<strategy>> {
+    +moves(board: Board, from: Position): List<Move>
+    +captures(board: Board, from: Position): List<Move>
+  }
+
+  abstract class AbstractPieceMoves <<template method>> {
+    #{abstract} reach(): int
+    #{abstract} moveDirections(color: Color): List<Direction>
+    -searchCaptures(...)
+    -findEnemy(...): Position
+    -landings(...): List<Position>
+  }
+
+  class ManMoves {
+    #reach(): int = 1
+    #moveDirections(color: Color): forward only
+  }
+
+  class KingMoves {
+    #reach(): int = 7
+    #moveDirections(color: Color): all four
+  }
+
+  class MoveExecutor {
+    +execute(board: Board, move: Move): int
+  }
+
+  MoveGenerator <|.. LegalMoveGenerator
+  LegalMoveGenerator --> "2" PieceMoves : MAN, KING
+  PieceMoves <|.. AbstractPieceMoves
+  AbstractPieceMoves <|-- ManMoves
+  AbstractPieceMoves <|-- KingMoves
+  PieceMoves ..> Move : creates
+  MoveExecutor ..> Move
+}
+
+package checkers.game {
+  class Game {
+    -moveGenerator: MoveGenerator
+    -moveExecutor: MoveExecutor
+    ~doMove(player: Color, move: Move)
+  }
+}
+
+Game --> MoveGenerator : move on the list?
+Game --> MoveExecutor : performs it
+
+note bottom of AbstractPieceMoves
+  Captured pieces stay on the board until the move ends,
+  so they block the way and cannot be jumped twice.
+end note
+
+note right of MoveExecutor
+  Removes captured pieces after the whole path.
+  Promotes a man only if the move ends on the last row.
+end note
+@enduml
