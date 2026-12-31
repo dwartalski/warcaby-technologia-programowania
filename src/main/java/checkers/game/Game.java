@@ -4,28 +4,28 @@ import checkers.model.Board;
 import checkers.model.BoardFactory;
 import checkers.model.Color;
 import checkers.model.Piece;
-import checkers.rules.CaptureRule;
+import checkers.rules.LegalMoveGenerator;
 import checkers.rules.Move;
-import checkers.rules.MoveValidator;
-import checkers.rules.SimpleMoveRule;
+import checkers.rules.MoveExecutor;
+import checkers.rules.MoveGenerator;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Game {
     private final Board board;
-    private final List<MoveValidator> validators;
+    private final MoveGenerator moveGenerator = new LegalMoveGenerator();
+    private final MoveExecutor moveExecutor = new MoveExecutor();
     private final List<GameListener> listeners = new ArrayList<>();
     private GameState state = new WaitingForPlayers();
     private Color winner;
 
     public Game() {
-        this(new BoardFactory().createStartBoard(), List.of(new SimpleMoveRule(), new CaptureRule()));
+        this(new BoardFactory().createStartBoard());
     }
 
-    public Game(Board board, List<MoveValidator> validators) {
+    public Game(Board board) {
         this.board = board;
-        this.validators = validators;
     }
 
     public void addListener(GameListener listener) {
@@ -60,23 +60,13 @@ public class Game {
         if (piece.getColor() != player) {
             throw new GameException("This is not your piece");
         }
-        MoveValidator rule = findRule(move);
-        if (rule == null) {
+        if (!moveGenerator.legalMoves(board, player).contains(move)) {
             throw new GameException("Move " + move + " is not allowed");
         }
-        rule.apply(board, move);
+        moveExecutor.execute(board, move);
         for (GameListener listener : listeners) {
             listener.onBoardChanged(board);
         }
-    }
-
-    private MoveValidator findRule(Move move) {
-        for (MoveValidator validator : validators) {
-            if (validator.isValid(board, move)) {
-                return validator;
-            }
-        }
-        return null;
     }
 
     void setState(GameState state) {

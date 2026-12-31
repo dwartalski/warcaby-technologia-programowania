@@ -5,9 +5,7 @@ import checkers.model.BoardFactory;
 import checkers.model.Color;
 import checkers.model.Piece;
 import checkers.model.Position;
-import checkers.rules.CaptureRule;
 import checkers.rules.Move;
-import checkers.rules.SimpleMoveRule;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -112,7 +110,7 @@ class GameTest {
         Board board = new BoardFactory().createEmptyBoard();
         board.setPiece(Position.parse("C3"), new Piece(Color.WHITE));
         board.setPiece(Position.parse("D4"), new Piece(Color.BLACK));
-        Game small = new Game(board, List.of(new SimpleMoveRule(), new CaptureRule()));
+        Game small = new Game(board);
         small.addListener(listener);
         small.start();
         small.makeMove(Color.WHITE, Move.parse("C3-E5"));
