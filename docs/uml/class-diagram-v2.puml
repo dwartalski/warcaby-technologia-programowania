@@ -1,0 +1,162 @@
+@startuml
+title Checkers - class diagram sketch (iteration 2, new and changed classes)
+
+skinparam packageStyle rectangle
+hide empty members
+
+package checkers.model {
+  class Board {
+    +createSnapshot(): BoardSnapshot
+    +restore(snapshot: BoardSnapshot)
+  }
+  class Piece {
+    -kind: PieceKind
+    +isKing(): boolean
+    +promote(): Piece
+  }
+  class BoardSnapshot <<memento>>
+  class BoardBuilder <<builder>>
+
+  Board ..> BoardSnapshot : creates
+  BoardBuilder ..> Board : builds
+}
+
+package checkers.rules {
+  class Move {
+    -path: List<Position>
+  }
+
+  interface MoveGenerator {
+    +legalMoves(board: Board, color: Color): List<Move>
+  }
+  class LegalMoveGenerator
+
+  interface PieceMoves {
+    +moves(board: Board, from: Position): List<Move>
+    +captures(board: Board, from: Position): List<Move>
+  }
+  abstract class AbstractPieceMoves {
+    #{abstract} reach(): int
+    #{abstract} moveDirections(color: Color): List<Direction>
+  }
+  class ManMoves
+  class KingMoves
+
+  class MoveExecutor {
+    +execute(board: Board, move: Move): int
+  }
+
+  MoveGenerator <|.. LegalMoveGenerator
+  LegalMoveGenerator --> "2" PieceMoves : one per kind
+  PieceMoves <|.. AbstractPieceMoves
+  AbstractPieceMoves <|-- ManMoves
+  AbstractPieceMoves <|-- KingMoves
+  MoveGenerator ..> Move
+}
+
+package checkers.game {
+  class Game {
+    +makeMove(player: Color, move: Move)
+    +resign(player: Color)
+    +legalMoves(): List<Move>
+  }
+  class GameResult {
+    -winner: Color
+    -reason: String
+    +isDraw(): boolean
+  }
+  interface GameEndRule {
+    +check(game: Game): GameResult
+  }
+  class NoPiecesRule
+  class NoMovesRule
+  class KingMovesRule
+  class RepetitionRule
+  class PositionHistory
+  class Finished {
+    -result: GameResult
+  }
+  interface GameListener {
+    +onGameOver(result: GameResult)
+  }
+
+  GameEndRule <|.. NoPiecesRule
+  GameEndRule <|.. NoMovesRule
+  GameEndRule <|.. KingMovesRule
+  GameEndRule <|.. RepetitionRule
+  GameEndRule --> "0..1" GameEndRule : next
+  Game --> "1" GameEndRule : first rule
+  Game --> MoveGenerator
+  Game --> MoveExecutor
+  Game --> PositionHistory
+  Game --> "*" GameListener
+  Finished --> GameResult
+  PositionHistory o-- "*" BoardSnapshot
+}
+
+package checkers.server {
+  interface PlayerConnection {
+    +send(message: String)
+  }
+  class ClientHandler
+  class Lobby {
+    +join(player: PlayerConnection, mode: String)
+  }
+  class GameSession
+  class CommandParser {
+    -factories: Map<String, CommandFactory>
+    +parse(line: String): Command
+  }
+  interface Command {
+    +execute(session: GameSession, player: Color)
+  }
+  class JoinCommand
+  class MoveCommand
+  class ResignCommand
+
+  PlayerConnection <|.. ClientHandler
+  ClientHandler --> Lobby
+  Lobby ..> GameSession : creates
+  GameSession --> "2" PlayerConnection
+  GameSession --> Game
+  GameSession --> CommandParser
+  Command <|.. JoinCommand
+  Command <|.. MoveCommand
+  Command <|.. ResignCommand
+  CommandParser ..> Command : creates
+}
+
+package checkers.bot {
+  interface BotStrategy {
+    +chooseMove(moves: List<Move>): Move
+  }
+  class RandomBotStrategy
+  class BotPlayer <<adapter>>
+
+  BotStrategy <|.. RandomBotStrategy
+  BotPlayer --> BotStrategy
+}
+
+PlayerConnection <|.. BotPlayer
+Lobby ..> BotPlayer : BOT mode
+
+package checkers.client {
+  interface GameView
+  class ClientController
+  class ConsoleView
+  class GuiClientApp
+  class FxView
+  class BoardView
+  class FxThreadView <<decorator>>
+  class MoveSelection
+
+  GameView <|.. ConsoleView
+  GameView <|.. FxView
+  GameView <|.. FxThreadView
+  FxThreadView --> GameView : wraps
+  FxView --> BoardView
+  BoardView --> MoveSelection
+  ClientController --> GameView
+  GuiClientApp ..> ClientController : creates
+}
+@enduml
