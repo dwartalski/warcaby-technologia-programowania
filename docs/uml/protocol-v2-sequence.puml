@@ -1,0 +1,40 @@
+@startuml
+title Protocol v2 - game between two players
+
+actor "White client" as W
+participant Server as S
+actor "Black client" as B
+
+W -> S : JOIN PVP
+note over S : waits for the second player
+B -> S : JOIN PVP
+S -> W : WELCOME WHITE
+S -> B : WELCOME BLACK
+S -> W : BOARD <64 chars>
+S -> B : BOARD <64 chars>
+S -> W : YOUR_TURN A3-B4 C3-B4 C3-D4 E3-D4 E3-F4 G3-F4 G3-H4
+
+W -> S : MOVE C3-D4
+S -> W : BOARD <64 chars>
+S -> B : BOARD <64 chars>
+S -> B : YOUR_TURN B6-A5 B6-C5 D6-C5 D6-E5 F6-E5 F6-G5 H6-G5
+S -> W : OK
+
+B -> S : MOVE B6-B5
+S -> B : ERROR Move B6-B5 is not allowed
+note right of B : only moves from the list are accepted
+
+== multi-capture: one MOVE with the whole path ==
+
+W -> S : MOVE C3-E5-G7
+S -> W : BOARD <64 chars>
+S -> B : BOARD <64 chars>
+S -> B : YOUR_TURN ...
+S -> W : OK
+
+== resign, also outside own turn ==
+
+B -> S : RESIGN
+S -> W : GAME_OVER WHITE RESIGNED
+S -> B : GAME_OVER WHITE RESIGNED
+@enduml
