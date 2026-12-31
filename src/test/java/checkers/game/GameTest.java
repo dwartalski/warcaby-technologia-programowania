@@ -1,6 +1,7 @@
 package checkers.game;
 
 import checkers.model.Board;
+import checkers.model.BoardBuilder;
 import checkers.model.BoardFactory;
 import checkers.model.Color;
 import checkers.model.Piece;
@@ -117,6 +118,26 @@ class GameTest {
         assertTrue(small.isFinished());
         assertEquals(Color.WHITE, small.getWinner());
         assertEquals(Color.WHITE, listener.winner);
+    }
+
+    @Test
+    void simpleMoveIsRejectedWhenCaptureIsPossible() {
+        Game small = new Game(new BoardBuilder().white("C3").white("G3").black("D4").black("A7").build());
+        small.start();
+        GameException e = assertThrows(GameException.class,
+                () -> small.makeMove(Color.WHITE, Move.parse("G3-H4")));
+        assertEquals("Move G3-H4 is not allowed", e.getMessage());
+        small.makeMove(Color.WHITE, Move.parse("C3-E5"));
+        assertEquals(Color.BLACK, small.getTurn());
+    }
+
+    @Test
+    void multiCaptureIsMadeInOneTurn() {
+        Game small = new Game(new BoardBuilder().white("C3").black("D4").black("F6").black("A7").build());
+        small.start();
+        small.makeMove(Color.WHITE, Move.parse("C3-E5-G7"));
+        assertEquals(1, small.getBoard().countPieces(Color.BLACK));
+        assertEquals(Color.BLACK, small.getTurn());
     }
 
     @Test
